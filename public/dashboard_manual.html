@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Dashboard - Technical Manual & Walkthrough</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #111827;
+            --surface: #1f2937;
+            --surface-hover: #374151;
+            --border: rgba(255, 255, 255, 0.08);
+            
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            
+            --blue: #3b82f6;
+            --blue-light: #60a5fa;
+            --violet: #8b5cf6;
+            --violet-light: #a78bfa;
+            --emerald: #10b981;
+            --emerald-light: #34d399;
+            --amber: #f59e0b;
+            --amber-light: #fbbf24;
+            --rose: #f43f5e;
+            --rose-light: #fb7185;
+
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --sidebar-width: 320px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Montserrat', sans-serif;
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .logo-box {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--blue), var(--violet));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.2rem;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+        }
+
+        .sidebar-title {
+            font-weight: 800;
+            font-size: 1.1rem;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-title span {
+            color: var(--blue-light);
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 14px 10px 36px;
+            background-color: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.82rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            border-color: var(--blue);
+            background-color: rgba(255,255,255,0.06);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .nav-item a {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .nav-item a:hover {
+            color: #fff;
+            background-color: rgba(255,255,255,0.04);
+        }
+
+        .nav-item.active a {
+            color: #fff;
+            background-color: rgba(59, 130, 246, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .nav-item.sub-item a {
+            padding-left: 28px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .nav-category {
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin: 16px 0 8px 14px;
+        }
+
+        /* Main Content Container */
+        .content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 40px 60px;
+            max-width: 1200px;
+            overflow-y: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-info h1 {
+            font-size: 2rem;
+            font-weight: 900;
+            letter-spacing: -1px;
+            background: linear-gradient(to right, #fff, var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-info p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .btn-print {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, var(--blue), var(--violet));
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-print:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.35);
+        }
+
+        /* Documentation Sections */
+        section {
+            margin-bottom: 60px;
+            scroll-margin-top: 40px;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 20px;
+            color: #fff;
+            border-left: 4px solid var(--blue);
+            padding-left: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin: 28px 0 14px 0;
+            color: var(--blue-light);
+        }
+
+        p {
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            line-height: 1.7;
+        }
+
+        /* Cards & Alerts */
+        .card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .alert {
+            background-color: rgba(59, 130, 246, 0.06);
+            border-left: 4px solid var(--blue);
+            border-radius: 4px 12px 12px 4px;
+            padding: 18px 22px;
+            margin: 20px 0;
+        }
+
+        .alert-title {
+            font-weight: 800;
+            color: #fff;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .alert-warning {
+            background-color: rgba(245, 158, 11, 0.06);
+            border-left-color: var(--amber);
+        }
+
+        .alert-warning .alert-title {
+            color: var(--amber-light);
+        }
+
+        .alert-danger {
+            background-color: rgba(244, 63, 94, 0.06);
+            border-left-color: var(--rose);
+        }
+
+        .alert-danger .alert-title {
+            color: var(--rose-light);
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 24px 0;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+
+        th {
+            background-color: rgba(17, 24, 39, 0.85);
+            color: #fff;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            background-color: rgba(17, 24, 39, 0.2);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: rgba(255, 255, 255, 0.015);
+            color: #fff;
+        }
+
+        /* Elegant HTML/CSS Formulas (Offline & Print Compatible) */
+        .formula-container {
+            background-color: rgba(10, 15, 28, 0.9);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 22px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .formula-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            padding-bottom: 10px;
+        }
+
+        .formula-title {
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: var(--blue-light);
+        }
+
+        .formula-badge {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: var(--emerald-light);
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 20px;
+            letter-spacing: 0.05em;
+        }
+
+        .formula-math-layout {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 1.15rem;
+            color: #fff;
+            flex-wrap: wrap;
+            padding: 10px 0;
+        }
+
+        .formula-metric-name {
+            color: #fff;
+            background: linear-gradient(135deg, rgba(255,255,255,0.05), transparent);
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.04);
+            font-size: 1rem;
+        }
+
+        .formula-operator {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+        }
+
+        .formula-fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 0 8px;
+            min-width: 120px;
+        }
+
+        .formula-numerator {
+            border-bottom: 2px solid rgba(255,255,255,0.4);
+            padding-bottom: 4px;
+            width: 100%;
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        .formula-denominator {
+            padding-top: 4px;
+            width: 100%;
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .formula-details {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            background-color: rgba(255,255,255,0.01);
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.03);
+            line-height: 1.6;
+        }
+
+        .formula-details strong {
+            color: #fff;
+        }
+
+        .code-inline {
+            font-family: 'JetBrains Mono', monospace;
+            background-color: rgba(255,255,255,0.06);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: var(--violet-light);
+        }
+
+        .code-block {
+            font-family: 'JetBrains Mono', monospace;
+            background-color: #080c14;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            overflow-x: auto;
+            color: #e5e7eb;
+            font-size: 0.8rem;
+            margin: 20px 0;
+            line-height: 1.5;
+        }
+
+        /* Flow Diagrams */
+        .flow-diagram {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 24px;
+            background-color: rgba(17, 24, 39, 0.5);
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .step-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: var(--blue);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .step-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Scrollbar styles */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--surface);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--surface-hover);
+        }
+
+        /* Print Override Stylesheet */
+        @media print {
+            body {
+                background-color: #fff !important;
+                color: #000 !important;
+                font-size: 10pt;
+            }
+
+            .sidebar, .btn-print, .search-box {
+                display: none !important;
+            }
+
+            .content {
+                margin-left: 0 !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+            }
+
+            h2, h3 {
+                color: #000 !important;
+                border-left-color: #000 !important;
+                page-break-after: avoid;
+            }
+
+            section {
+                page-break-inside: avoid;
+                margin-bottom: 30pt;
+            }
+
+            .card, .alert, .formula-container, .code-block {
+                background: #fff !important;
+                border: 1px solid #ccc !important;
+                color: #000 !important;
+                box-shadow: none !important;
+                page-break-inside: avoid;
+            }
+
+            .formula-math-layout, .formula-metric-name, .formula-numerator, .formula-denominator, .formula-details {
+                color: #000 !important;
+                background: none !important;
+                border-color: #000 !important;
+            }
+
+            table {
+                page-break-inside: auto;
+            }
+
+            tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+
+            th, td {
+                color: #000 !important;
+                background: #fff !important;
+                border-bottom: 1px solid #ccc !important;
+            }
+
+            .formula-title, .alert-title {
+                color: #000 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Section -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-box">S</div>
+            <div class="sidebar-title">Campaign <span>CRM</span></div>
+        </div>
+
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search-input" class="search-input" placeholder="Search documentation...">
+        </div>
+
+        <ul class="nav-list" id="nav-list">
+            <li class="nav-category">System Overview</li>
+            <li class="nav-item active" data-target="introduction"><a href="#introduction">1. Introduction</a></li>
+            <li class="nav-item" data-target="architecture"><a href="#architecture">2. Architecture & Ingestion</a></li>
+            
+            <li class="nav-category">Formulas & Logic</li>
+            <li class="nav-item" data-target="calculations"><a href="#calculations">3. Core Calculations</a></li>
+            <li class="nav-item" data-target="averaging"><a href="#averaging">4. Interval Averaging</a></li>
+            <li class="nav-item" data-target="filters"><a href="#filters">5. Unified Filters</a></li>
+            <li class="nav-item" data-target="cohorts"><a href="#cohorts">6. Cohort Derivations</a></li>
+
+            <li class="nav-category">Pages Guide</li>
+            <li class="nav-item" data-target="page-master"><a href="#page-master">7. Master Dashboard</a></li>
+            <li class="nav-item" data-target="page-recurring"><a href="#page-recurring">8. Recurring Dashboard</a></li>
+            <li class="nav-item" data-target="page-journey"><a href="#page-journey">9. Journey Dashboard</a></li>
+            <li class="nav-item" data-target="page-cpo"><a href="#page-cpo">10. CPO Trends</a></li>
+            <li class="nav-item" data-target="page-visual"><a href="#page-visual">11. Visual Performance</a></li>
+            <li class="nav-item" data-target="page-experiments"><a href="#page-other">12. Other Pages</a></li>
+            <li class="nav-item" data-target="page-comms"><a href="#page-comms">13. Creative Comms</a></li>
+
+            <li class="nav-category">PDF Export</li>
+            <li class="nav-item" data-target="pdf-guide"><a href="#pdf-guide">14. Export Manual</a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content Pane -->
+    <div class="content">
+        <header>
+            <div class="header-info">
+                <h1>CRM Dashboard Manual</h1>
+                <p>System Calculations, Filtering Systems, Cohort Derivations, and Page-by-Page Technical Walkthrough</p>
+            </div>
+            <button class="btn-print" onclick="window.print()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"></path><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                Export PDF
+            </button>
+        </header>
+
+        <!-- 1. Introduction -->
+        <p style="padding:10px 14px;border-radius:8px;background:#fef3c7;color:#92400e"><strong>Unofficial demo.</strong> Campaigns are written for a Flipkart-style shop. All data is synthetic, and this project is not affiliated with Flipkart.</p>
+        <section id="introduction">
+            <h2>1. Introduction & Core Scope</h2>
+            <div class="card">
+                <p>This technical manual serves as the comprehensive reference guide for the <strong>CRM Dashboard</strong>. Designed for executive management and technical authorities, it explicitly maps the mathematical foundations, cohort classification logic, cascading filter flows, and programmatic safeguards driving the platform.</p>
+                <p>The dashboard provides visual transparency into transactional campaign lift, marketing efficiency, automated system triggers, and visual asset variations. Operating as a pure client-side analytics module, the system processes and combines campaign logs locally to ensure data security and rapid execution speeds.</p>
+            </div>
+        </section>
+
+        <!-- 2. Architecture & Ingestion -->
+        <section id="architecture">
+            <h2>2. Architecture & Data Ingestion Pipeline</h2>
+            <div class="card">
+                <p>The dashboard utilizes a modular data layer. Data ingestion is handled entirely on the client side using <code>PapaParse</code> to fetch and parse static CSV assets. This approach guarantees zero server processing overhead, sub-second query evaluation, and offline compatibility.</p>
+                
+                <h3>2.1 Raw Data Sources Mapping</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>CSV File</th>
+                            <th>Data Scope</th>
+                            <th>Core Headers / Properties Ingested</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>co_data.csv</code></td>
+                            <td>One-Time campaigns (CO)</td>
+                            <td>sent, Delivered, Clicks, OrderSuccess/Orders, Cost, Segment_1-4, Date, Channel/Mode</td>
+                        </tr>
+                        <tr>
+                            <td><code>cr_data.csv</code></td>
+                            <td>Recurring campaigns (CR)</td>
+                            <td>sent, Delivered, Clicks, Orders, Cost, Campaign_Start_Date, Channel, Segment_1-4</td>
+                        </tr>
+                        <tr>
+                            <td><code>journey_data.csv</code></td>
+                            <td>Trigger Journeys (Flows)</td>
+                            <td>Total_Sent / sent (Case Insensitive), Total_Delivered, Total_Clicks, Total_Click_Through_Conversions, Cost, Journey_Name, Day (mapped to date)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>2.2 Date Normalization & Verification</h3>
+                <p>Because date formats in database logs can vary (e.g. <code>2026-06-08</code> vs <code>08/06/26</code>), a custom parser parses dates into standard JS date objects. The algorithm splits strings by hyphens or slashes, normalizes two-digit years to 2000+, and filters out any rows with corrupt date values to prevent calculation errors.</p>
+                <div class="code-block">
+function parseCustomDate(str) {
+  if (!str) return null;
+  const parts = str.split(/[-/]/);
+  if (parts.length !== 3) return null;
+  let year, month, day;
+  if (parts[0].length === 4) { 
+    year = +parts[0]; month = +parts[1] - 1; day = +parts[2]; 
+  } else { 
+    day = +parts[0]; month = +parts[1] - 1; year = +parts[2]; 
+    if (year < 100) year += 2000; 
+  }
+  const d = new Date(year, month, day);
+  return isNaN(d.getTime()) ? null : d;
+}
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Calculations -->
+        <section id="calculations">
+            <h2>3. Core Calculations & Mathematical Formulations</h2>
+            <div class="card">
+                <p>Every performance metric displayed on the dashboard is derived from the core sums of the filtered data rows. Below are the formulas used by the metric engine, formatted as visual fractions with complete explanations:</p>
+
+                <!-- Delivery Rate -->
+                <div class="formula-container">
+                    <div class="formula-header">
+                        <span class="formula-title">Delivery Rate (DR%)</span>
+                        <span class="formula-badge">Maximum 100%</span>
+                    </div>
+                    <div class="formula-math-layout">
+                        <span class="formula-metric-name">Delivery Rate</span>
+                        <span class="formula-operator">=</span>
+                        <div class="formula-fraction">
+                            <div class="formula-numerator">Total Delivered Messages</div>
+                            <div class="formula-denominator">Total Sent Messages</div>
+                        </div>
+                        <span class="formula-operator">&times;</span>
+                        <span class="formula-operator">100</span>
+                    </div>
+                    <div class="formula-details">
+                        Measures the percentage of broadcasted campaigns that successfully reached users' devices. 
+                        <strong>High rate (e.g. &gt;95%)</strong> confirms healthy channel gateway status. 
+                        A low rate indicates database decay (invalid contacts) or network provider failure.
+                    </div>
+                </div>
+
+                <!-- CTR -->
+                <div class="formula-container">
+                    <div class="formula-header">
+                        <span class="formula-title">Click-Through Rate (CTR%)</span>
+                        <span class="formula-badge">Maximum 100%</span>
+                    </div>
+                    <div class="formula-math-layout">
+                        <span class="formula-metric-name">CTR</span>
+                        <span class="formula-operator">=</span>
+                        <div class="formula-fraction">
+                            <div class="formula-numerator">Total Clicks Registered</div>
+                            <div class="formula-denominator">Total Delivered Messages</div>
+                        </div>
+                        <span class="formula-operator">&times;</span>
+                        <span class="formula-operator">100</span>
+                    </div>
+                    <div class="formula-details">
+                        Evaluates user engagement with delivered messages. It reflects the strength of the creative copy, call-to-action (CTA), and target segmentation relevance.
+                    </div>
+                </div>
+
+                <!-- CR -->
+                <div class="formula-container">
+                    <div class="formula-header">
+                        <span class="formula-title">Conversion Rate (CR%)</span>
+                        <span class="formula-badge">Maximum 100%</span>
+                    </div>
+                    <div class="formula-math-layout">
+                        <span class="formula-metric-name">Conversion Rate</span>
+                        <span class="formula-operator">=</span>
+                        <div class="formula-fraction">
+                            <div class="formula-numerator">Total Safe Orders</div>
+                            <div class="formula-denominator">Total Clicks Registered</div>
+                        </div>
+                        <span class="formula-operator">&times;</span>
+                        <span class="formula-operator">100</span>
+                    </div>
+                    <div class="formula-details">
+                        The ultimate campaign effectiveness indicator. It represents the percentage of clicking users who placed a successful transaction. 
+                        <strong>Safe Orders</strong> are protected from tracking pixel duplication anomalies.
+                    </div>
+                </div>
+
+                <!-- CPC -->
+                <div class="formula-container">
+                    <div class="formula-header">
+                        <span class="formula-title">Cost Per Click (CPC)</span>
+                        <span class="formula-badge">Lower is Better</span>
+                    </div>
+                    <div class="formula-math-layout">
+                        <span class="formula-metric-name">CPC (₹)</span>
+                        <span class="formula-operator">=</span>
+                        <div class="formula-fraction">
+                            <div class="formula-numerator">Total Campaign Cost (Spend)</div>
+                            <div class="formula-denominator">Total Clicks Registered</div>
+                        </div>
+                    </div>
+                    <div class="formula-details">
+                        Tracks unit cost-efficiency per click. It indicates the average cost incurred to drive one user interaction to the platform.
+                    </div>
+                </div>
+
+                <!-- CPO -->
+                <div class="formula-container">
+                    <div class="formula-header">
+                        <span class="formula-title">Cost Per Order (CPO)</span>
+                        <span class="formula-badge">Lower is Better</span>
+                    </div>
+                    <div class="formula-math-layout">
+                        <span class="formula-metric-name">CPO (₹)</span>
+                        <span class="formula-operator">=</span>
+                        <div class="formula-fraction">
+                            <div class="formula-numerator">Total Campaign Cost (Spend)</div>
+                            <div class="formula-denominator">Total Safe Orders</div>
+                        </div>
+                    </div>
+                    <div class="formula-details">
+                        Measures customer acquisition and conversion efficiency. Tracks the average marketing cost spent to acquire one final transaction order.
+                    </div>
+                </div>
+
+                <h3>3.7 Cost & Currency Formatting Logic</h3>
+                <p>To align the reporting with standard financial presentation practices, all monetary columns (such as <strong>Total Cost/Spend</strong>, <strong>CPO</strong>, and <strong>CPC</strong>) are formatted using the <code>en-IN</code> (Indian English) local formatting system. This adds standard thousand and lakh comma-separators to large values globally. Integer costs are rounded using <code>Math.round</code> and displayed as whole integers (e.g. <code>₹12,34,567</code>), while metrics like CPO and CPC include precisely two decimal digits (e.g. <code>₹1,234.56</code>).</p>
+
+                <div class="alert alert-danger">
+                    <div class="alert-title">⚠️ Data Guard: Capped "Safe Orders" Logic</div>
+                    In real-world logging, conversion pixels can occasionally fire late or duplicate, leading to anomalies where registered orders exceed click volume. To prevent mathematically impossible ratios (e.g., CR &gt; 100%), the metric engine uses the following guard:
+                    <br><br>
+                    <strong>Safe Orders = Math.min(Orders, Clicks (or Orders if Clicks is zero))</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Averaging -->
+        <section id="averaging">
+            <h2>4. Interval Averaging Mechanics</h2>
+            <div class="card">
+                <p>To prevent data skewing when aggregating data over long periods (like weekly, monthly, or YTD trends), the dashboard calculates averages using a two-step process:</p>
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div class="step-num">1</div>
+                        <div class="step-text"><strong>Group by Day:</strong> The dataset is grouped by individual days, and the metric values are summed for each day.</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="step-num">2</div>
+                        <div class="step-text"><strong>Calculate Averages:</strong> The daily totals are summed and divided by the number of days ($N$) in that range to get daily averages for volumes like <code>Sent</code>, <code>Delivered</code>, <code>Clicks</code>, <code>Orders</code>, and <code>Cost</code>.</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="step-num">3</div>
+                        <div class="step-text"><strong>Re-compute Ratios:</strong> Performance ratios (CTR, CR, CPO, CPC) are then recalculated from these daily averages. This ensures the ratios reflect overall performance rather than being skewed by a few high-volume days.</div>
+                    </div>
+                </div>
+
+                <div class="formula-container">
+                    <div class="formula-header">
+                        <span class="formula-title">Daily Average Aggregate</span>
+                        <span class="formula-badge">Volume Normalized</span>
+                    </div>
+                    <div class="formula-math-layout">
+                        <span class="formula-metric-name">Average Volume</span>
+                        <span class="formula-operator">=</span>
+                        <div class="formula-fraction">
+                            <div class="formula-numerator">&sum; (Daily Sum of Volume)</div>
+                            <div class="formula-denominator">Total Number of Unique Days (N)</div>
+                        </div>
+                    </div>
+                    <div class="formula-details">
+                        Prevents days with extremely high message volume from distorting average performance ratios, ensuring accurate data for strategic planning.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Filters -->
+        <section id="filters">
+            <h2>5. Unified Filter Architecture</h2>
+            <div class="card">
+                <p>The dashboard uses a unified page filter hook (<code>usePageFilters.js</code>) to apply filters consistently across different views. Settings are persisted in <code>window.sessionStorage</code>, maintaining the user's active filters when they switch between tabs.</p>
+
+                <h3>5.1 Filter Options Cascade</h3>
+                <p>Filters are applied in a cascading sequence: selecting a <strong>Product Line</strong> limits the available options for <strong>Segment 1</strong>, which in turn updates <strong>Segment 2</strong>, <strong>Segment 3</strong>, and <strong>Segment 4</strong> options in real time. This ensures only valid segment combinations can be selected.</p>
+
+                <h3>5.2 High-Performance Filter Engine (O(N) Complexity)</h3>
+                <p>To eliminate UI lag during heavy filter manipulation, the dashboard pre-calculates the distinct sets of `uniqueProducts`, `uniqueChannels`, etc. inside a single O(N) pass during initial render rather than iterating over the 300,000+ data rows on every user interaction. Furthermore, filtering on specific pages leverages hoisted array length checks to bypass redundant processing inside the row iterators.</p>
+                <p>Additionally, <strong>Campaign Type</strong> is fully supported as a multi-select array (e.g. `[CO, CR]`), rather than a single string, across all major visualization pages.</p>
+
+                <h3>5.3 WA Template Filter Logic</h3>
+                <p>The dashboard automatically categorizes WhatsApp messages as <strong>Utility</strong> or <strong>Marketing</strong> based on template IDs or campaign name suffixes using the following rules:</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Identifier Source</th>
+                            <th>Pattern Example</th>
+                            <th>Even / Odd Rule</th>
+                            <th>Resolution Class</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Channel ID</td>
+                            <td><code>W2</code>, <code>W4</code></td>
+                            <td>Even digit</td>
+                            <td><strong>Utility</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Channel ID</td>
+                            <td><code>W1</code>, <code>W3</code></td>
+                            <td>Odd digit</td>
+                            <td><strong>Marketing</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Channel ID</td>
+                            <td><code>WO</code></td>
+                            <td>Static Code</td>
+                            <td><strong>Utility</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Campaign Name suffix</td>
+                            <td><code>campaign_run_W4</code></td>
+                            <td>Even digit</td>
+                            <td><strong>Utility</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Campaign Name suffix</td>
+                            <td><code>campaign_run_W7</code></td>
+                            <td>Odd digit</td>
+                            <td><strong>Marketing</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Campaign Name suffix</td>
+                            <td><code>campaign_run_WO</code></td>
+                            <td>Static Code</td>
+                            <td><strong>Utility</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>5.3 Push Cost Override</h3>
+                <p>When the push cost filter is set to <code>"0"</code>, the spend metric for push notification channels (such as <code>PNS</code>, <code>PS</code>, or any channel containing the word <code>PUSH</code>) is set to zero. This allows teams to analyze the performance of push campaigns without showing a marketing spend.</p>
+
+                <h3>5.4 Major vs. Additional Filters Layout</h3>
+                <p>Filters are divided into two clear visual tiers to maximize screen workspace and reduce visual clutter:</p>
+                <ul>
+                    <li><strong>Major Filters (Always Visible):</strong> Product Line, Campaign Type, Channels, Audience, Marketing Type, Experimental, and Target Date ranges. These represent the primary dimensions used in regular reporting.</li>
+                    <li><strong>Additional Filters (Collapsible Accordion):</strong> Push Cost overrides, WhatsApp template types, Segment Keys/Values, Location, Age Group, and the bulk <strong>ID Fetch</strong> text field. These are collapsed by default under the "Show Additional Filters" toggle.</li>
+                </ul>
+
+                <h3>5.5 ID Fetch (Bulk List) Filter</h3>
+                <p>To analyze a specific set of target campaigns or journeys, users can paste a list of comma-, semicolon-, or newline-separated IDs into the <strong>ID Fetch</strong> field. The matching engine performs a case-insensitive search across database fields (<code>campaign_id</code>, <code>Campaign ID</code>, <code>Campaign_ID</code>, <code>campaignName</code>, <code>campaign_name</code>, <code>journeyId</code>, etc.) to isolate only the requested campaigns.</p>
+
+                <h3>5.6 Raw Data CSV Export</h3>
+                <p>An <strong>"Export Filtered CSV"</strong> button is located directly below the filter controls. When clicked, it gathers the currently active filtered dataset in memory, parses valid primitive fields (strings, numbers, booleans, dates), formats the rows into proper CSV layout, and downloads it directly to the user's browser. This enables swift offline analysis of filtered segments in Excel or Google Sheets.</p>
+
+                <h3>5.7 Dropdown Option Stability Protection</h3>
+                <p>To prevent a circular filtering bug (where selecting a filter causes all other options in that same filter dropdown to disappear), the <strong>Location</strong> and <strong>Age Group</strong> options are computed directly from the baseline loaded dataset (<code>rawData</code>). This ensures all location names (e.g. <code>KAR</code>, <code>MAH</code>, <code>TAM</code>) and age group brackets are always selectable, regardless of current date filters or active selections.</p>
+
+                <h3>5.8 No-Match Empty Dataset Safeguard</h3>
+                <p>If a user selects an invalid combination of filters that results in zero campaigns matching the criteria, the dashboard avoids rendering crashes or blank pages. It detects when <code>filteredData</code> contains zero records, bypasses chart/metric calculation loops, and presents a user-friendly <strong>"No Data Found"</strong> card with an instant <strong>"Reset All Filters"</strong> button to restore default workspace settings.</p>
+            </div>
+        </section>
+
+        <!-- 6. Cohorts -->
+        <section id="cohorts">
+            <h2>6. Business Cohort Mapping & Classification</h2>
+            <div class="card">
+                <p>To make the raw database records easier to read, the dashboard groups campaigns into distinct business cohorts:</p>
+
+                <h3>6.1 Customer Lifecycle Segment Mapping</h3>
+                <p>Raw <code>Audience_Type</code> values are mapped to user lifecycle stages (<code>marketingType</code>):</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Raw Audience Code</th>
+                            <th>Target Stage Grouping</th>
+                            <th>Strategic Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>NU</code></td>
+                            <td><strong>Activation</strong></td>
+                            <td>New users who have registered but not yet transacted.</td>
+                        </tr>
+                        <tr>
+                            <td><code>A1</code>, <code>A2</code>, <code>AC</code>, <code>AZ</code></td>
+                            <td><strong>Active Repeat</strong></td>
+                            <td>Active, repeat customers with recent transactions.</td>
+                        </tr>
+                        <tr>
+                            <td><code>IC</code>, <code>IL</code>, <code>IP</code>, <code>IZ</code>, <code>LU</code></td>
+                            <td><strong>Reactivation</strong></td>
+                            <td>Inactive or lapsed customers targeted for win-back campaigns.</td>
+                        </tr>
+                        <tr>
+                            <td><code>RU</code></td>
+                            <td><strong>Entire Repeat Base</strong></td>
+                            <td>The broader group of all repeat customers.</td>
+                        </tr>
+                        <tr>
+                            <td><code>OU</code></td>
+                            <td><strong>Overall Base</strong></td>
+                            <td>Broadcast campaigns sent to the entire user database.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>6.2 Experimental A/B Flagging</h3>
+                <p>Campaigns are flagged as experimental (<code>isExperimental = true</code>) if:</p>
+                <ul>
+                    <li>Any of the segment columns (<code>Segment_1</code> to <code>Segment_4</code>) equal <code>"EXP"</code>.</li>
+                    <li>The <code>Experimental</code>, <code>Is_Experimental</code>, or <code>is_experimental</code> columns are set to <code>"yes"</code>, <code>"true"</code>, or <code>"1"</code>.</li>
+                </ul>
+
+                <h3>6.3 Location & Age Group Segment Suffix Naming Rule</h3>
+                <p>To distinguish localized or targeted campaigns, the segment naming system constructs names dynamically by checking the <code>Location</code> and <code>Age_Group</code> columns:</p>
+                <ul>
+                    <li><strong>Location Suffix:</strong> If the location is the default <code>"IND"</code> (or is blank), it is omitted from the segment name. For any other specific location (such as <code>"KAR"</code>, <code>"MAH"</code>, or <code>"TAM"</code>), the location code is inserted directly after the audience type (e.g. <code>OU-DEL-GEN</code> becomes <code>OU-KAR-DEL-GEN</code>).</li>
+                    <li><strong>Age Suffix:</strong> If the age group is the default <code>"1590"</code> (or <code>"1590.0"</code> representing the complete age span), it is omitted. Any other custom age bracket (such as <code>"1830"</code>) is dynamically appended: <code>[AudienceType]-[Location]-[AgeGroup]-[Segments...]</code> (e.g., <code>OU-KAR-1830-DEL-GEN</code>).</li>
+                </ul>
+
+                <h3>6.4 Week Format & Decimal Parsing Logic</h3>
+                <p>Raw week identifiers formatted as decimals (e.g. <code>202610.0</code>) are safely parsed using a floating-point reader and rounded down (<code>parseFloat</code> and <code>Math.floor</code>). This prevents digit-stripping logic from incorrectly multiplying float week numbers by 10 (which previously caused <code>202610.0</code> to be read as week <code>2026100</code>).</p>
+            </div>
+        </section>
+
+        <!-- 7. Master Dashboard -->
+        <section id="page-master">
+            <h2>7. Master Dashboard</h2>
+            <div class="card">
+                <p>The <strong>Master Dashboard</strong> provides a high-level view of performance across audience segments, channels, and product lines on the selected target date.</p>
+                <div class="flow-diagram">
+                    <p><strong>Core Components:</strong></p>
+                    <ul>
+                        <li><strong>KPI Cards:</strong> Shows performance metrics for the target date, compared against historical baselines, along with all-time and YTD daily averages.</li>
+                        <li><strong>Platform Performance Extension:</strong> <strong>Platform Orders</strong>, <strong>Platform GTV</strong>, and <strong>Platform Revenue</strong> are exclusively rendered within the core KPI cards and the "Product Line Comparison" tables. To reduce clutter, these metrics are deliberately hidden from secondary tables (e.g. Channel, Audience).</li>
+                        <li><strong>Chronological Performance Table:</strong> Lists daily performance metrics chronologically to highlight short-term trends.</li>
+                        <li><strong>Dimension Performance Tables:</strong> Compares the Target Date with 1M, 2M, 3M, and 4M Ago across audiences, channels, and product lines.</li>
+                        <li><strong>Cross-Dimension Pivots:</strong> Interactive heatmaps showing performance across combinations of dimensions, such as Product Line × Channel and Product Line × Marketing Type.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. Campaign Catalog -->
+        <!-- 8. Recurring Dashboard -->
+        <section id="page-recurring">
+            <h2>8. Recurring Dashboard</h2>
+            <div class="card">
+                <p>The <strong>Recurring Dashboard</strong> focuses exclusively on automated, recurring campaigns (where <code>campaignType === 'CR'</code>). It includes:</p>
+                <ul>
+                    <li><strong>Same Day Compare Pivot:</strong> Compares recurring campaigns with their performance on the same day in previous weeks or months.</li>
+                    <li><strong>Campaign-Wise Performance:</strong> Groups campaigns by name and displays their historical runs chronologically, allowing users to verify that triggers are firing reliably and performing consistently over time.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 9. Journey Dashboard -->
+        <section id="page-journey">
+            <h2>9. Journey Dashboard</h2>
+            <div class="card">
+                <p>The <strong>Journey Dashboard</strong> tracks automated customer flows (like onboarding, cart abandonment, and reactivation sequences) using data from <code>journey_data.csv</code>.</p>
+                <ul>
+                    <li><strong>Lifecycle Insights:</strong> Group journeys by lifecycle stages to evaluate their conversion performance.</li>
+                    <li><strong>Month-on-Month Pivot:</strong> Tracks cost and conversion trends for active journeys over the past 5 months.</li>
+                    <li><strong>Journey Deep Dive:</strong> Interactive charts that plot journey conversion volumes, spend, and cost efficiency to help identify drop-off points.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 10. CPO Trends -->
+        <section id="page-cpo">
+            <h2>10. CPO Trends Dashboard</h2>
+            <div class="card">
+                <p>The <strong>CPO Trends Dashboard</strong> is designed to monitor cost-efficiency. It allows users to view data at different intervals (Daily, Weekly, or Monthly) and analyze One-Time, Recurring, and Journey campaigns separately.</p>
+                <p>An interactive graph series selector lets users plot specific combinations of channels, product lines, and experimental groups to analyze CPO performance over time.</p>
+            </div>
+        </section>
+
+        <!-- 11. Visual Performance -->
+        <section id="page-visual">
+            <h2>11. Visual Performance Dashboard</h2>
+            <div class="card">
+                <p>The <strong>Visual Performance Dashboard</strong> provides interactive charts to analyze volumetric and conversion trends over time.</p>
+                <p><strong>Interactive Enhancements:</strong></p>
+                <ul>
+                    <li><strong>Context-Aware Image Exports:</strong> When users filter data (e.g. <code>Product: SHP</code>, <code>Campaign: CO, CR</code>) and use the "Download PNG" feature, the exact combination of active filters is stamped into the chart title. This ensures exported charts retain full context when shared externally.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 12. Other pages -->
+        <section id="page-other">
+            <h2>12. Segment, Comparison, Library and Upload Pages</h2>
+            <div class="card">
+                <ul>
+                    <li><strong>Segment Sent:</strong> how many messages each audience segment received, by day and channel. Use it to spot segments that are being over-messaged.</li>
+                    <li><strong>Same Day Compare / Week by Week / Month on Month:</strong> the same period in earlier months, completed weeks side by side, and full months side by side.</li>
+                    <li><strong>Content Library:</strong> every creative with its results, grouped by campaign type, product or channel. Repeated journey creatives are merged into one card.</li>
+                    <li><strong>Data Upload:</strong> upload a raw export, check the campaign names it flags, review how many rows will change, then Apply. Every Apply makes a backup that can be restored.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 13. Creative Comms -->
+        <section id="page-comms">
+            <h2>13. Creative Comms Performance</h2>
+            <div class="card">
+                <p>The <strong>Comms Page</strong> links campaign performance metrics with their actual creative copy and design templates, which the pipeline stores next to each campaign's numbers.</p>
+                <ul>
+                    <li><strong>WhatsApp Render:</strong> Dynamically reconstructs WhatsApp messages by inserting variables from key-value columns into their respective template placeholders.</li>
+                    <li><strong>Visual Creative Cards:</strong> Renders copy text, image previews, and subject lines for Push, SMS, and RCS campaigns.</li>
+                    <li><strong>Performance Overlay:</strong> Displays CTR, CR, CPC, and CPO directly alongside the creative content, helping teams quickly identify which copy and design variants drive the best conversion rates.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 14. Export Manual -->
+        <section id="pdf-guide">
+            <h2>14. Export Manual & PDF Printing Guidelines</h2>
+            <div class="card">
+                <p>To share dashboard reports with higher-level authorities or external partners, use the following methods:</p>
+                
+                <div class="alert alert-warning">
+                    <div class="alert-title">📄 Printing to PDF Guidelines</div>
+                    <ol style="margin-left: 20px; margin-top: 6px;">
+                        <li>Open the dashboard page you wish to export in your browser.</li>
+                        <li>Press <strong>Ctrl + P</strong> (or <strong>Cmd + P</strong> on macOS) to open the print dialog.</li>
+                        <li>Set the printer destination to <strong>Save as PDF</strong>.</li>
+                        <li>In the print options, check <strong>"Background graphics"</strong> and <strong>"Headers and footers"</strong> (optional). This ensures the charts, colors, and dashboard styling are preserved in the PDF.</li>
+                        <li>Set the layout to <strong>Landscape</strong> for pages with wide tables (e.g., Master Dashboard, Performance Overview) to ensure all columns fit on the page.</li>
+                        <li>Click <strong>Save</strong> to export the PDF.</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Simple search and filter implementation
+        document.getElementById('search-input').addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase().trim();
+            const sections = document.querySelectorAll('section');
+            const navItems = document.querySelectorAll('.nav-item');
+
+            sections.forEach(sec => {
+                const text = sec.textContent.toLowerCase();
+                if (text.includes(query)) {
+                    sec.style.display = 'block';
+                } else {
+                    sec.style.display = 'none';
+                }
+            });
+
+            navItems.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                const targetId = item.getAttribute('data-target');
+                const targetSec = document.getElementById(targetId);
+                
+                if (text.includes(query) || (targetSec && targetSec.style.display === 'block')) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+
+        // Track active section on scroll
+        window.addEventListener('scroll', function() {
+            const sections = document.querySelectorAll('section');
+            const navItems = document.querySelectorAll('.nav-item');
+            let activeId = '';
+
+            sections.forEach(sec => {
+                const rect = sec.getBoundingClientRect();
+                if (rect.top <= 150 && rect.bottom >= 150) {
+                    activeId = sec.getAttribute('id');
+                }
+            });
+
+            if (activeId) {
+                navItems.forEach(item => {
+                    if (item.getAttribute('data-target') === activeId) {
+                        item.classList.add('active');
+                    } else {
+                        item.classList.remove('active');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

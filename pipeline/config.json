@@ -1,0 +1,20 @@
+{
+  "_readme": "Defaults for pipeline/master_pipeline.py. Changes made on the Data Upload page are saved on top of these (pipeline-data/config.json).",
+  "campaign_name_fixes": {
+    "20260115_CORUSHP_1590AIND_MOB_Y00-X00-W00_P0": "20260115_CORUSHP_1590AIND_MOB-Y00-X00-W00_P0"
+  },
+  "campaigns_to_remove": [
+    "TEST",
+    "SDK_Test"
+  ],
+  "team_emails": [
+    "asha@example.com",
+    "ravi@example.com"
+  ],
+  "only_team_campaigns": true,
+  "journey_list_file": "journey_list.csv",
+  "journey_type_map": {},
+  "journey_product_segment_map": {},
+  "rolling_window_days": 25,
+  "full_dump_threshold_days": 60
+}

@@ -1,0 +1,13 @@
+journey_id,journey_name,Product Line,Audience,Journey Type
+jrny001,New user onboarding,SHP,NU,Lifecycle
+jrny002,Cart abandonment,SHP,RU,Funnel Recovery
+jrny003,Browse abandonment,SHP,AZ,Funnel Recovery
+jrny004,Wishlist price drop,SHP,RU,Funnel Recovery
+jrny005,Grocery reorder reminder,GRO,RU,Lifecycle
+jrny006,First Minutes order,MIN,NU,Lifecycle
+jrny007,Dormant win-back,SHP,IL,Lifecycle
+jrny008,Gift card balance reminder,GFT,AZ,Funnel Recovery
+jrny009,SuperCoins expiring,SPC,RU,Lifecycle
+jrny010,Flight search drop-off,TRP,OU,Funnel Recovery
+jrny011,Post-purchase accessories,SHP,RU,Lifecycle
+jrny012,Back in stock,SHP,AZ,Funnel Recovery

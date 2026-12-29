@@ -22,6 +22,7 @@ I built the first version from May to November 2026 for my own reporting work. T
 
 - Replaced all data with a synthetic year for a Flipkart-style shop, plus a generator that can recreate it
 - Fixed a crash when opening "Best & Worst Comms By Segment"
+- Fixed Layout × Audience, Product and Channel on Comms, where last month was filed under "Unknown" and every change showed as 100%
 - Fixed segment ordering on Master, which compared the current period with the previous one
 - Removed about 1,500 lines of unused code. ESLint went from 273 problems to none
 - Removed the default login password

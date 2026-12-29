@@ -1309,7 +1309,7 @@ const CommsCrossTable = React.memo(({ targetData, baseData, startDate, endDate, 
       const comms = commsMap.get(d.campaign_id) || {};
       return {
         ...d,
-        layout: comms.layout || 'Unknown',
+        layout: (d.layout && d.layout !== 'Unknown') ? d.layout : (comms.layout || 'Unknown'),
       };
     });
   }, [baseData, startDate, endDate, selectedWeek, commsMap, compareMonthIdx, compareMode, compareStartDate, compareEndDate]);
